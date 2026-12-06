@@ -823,6 +823,18 @@ You may enable metrics on the cart by simply setting `metrics.enabled=true`. Of 
 Please see helm chart's `values.yaml` for further configuration options and how to enable `ServiceMonitor`, if you need it for
 Prometheus.
 
+### Verifying a release image
+
+Tag releases publish a BuildKit SBOM for each platform and sign the multi-platform
+image by digest on Docker Hub and GHCR. Set `version` to the release tag, including
+its leading `v`, and `digest` to the full SHA-256 index digest.
+
+```sh
+cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity "https://github.com/bokysan/docker-postfix/.github/workflows/tags.yml@refs/tags/$version" \
+  "ghcr.io/bokysan/postfix@$digest"
+```
+
 ## Extending the image
 
 ### Using custom init scripts
