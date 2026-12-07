@@ -151,21 +151,19 @@ jobs:
         with:
           node-version: '18'
 
-      - name: Get version number from tag
-        uses: ./.github/actions/get-release-version
-
       - name: Install Snyk CLI
         run: npm install -g snyk
 
       - name: Authenticate Snyk
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk auth $SNYK_TOKEN
+        run: snyk auth "$SNYK_TOKEN"
 
       - name: Run Snyk container test
         env:
+          IMAGE_DIGEST: ${{ needs.Build_Alpine.outputs.digest }}
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk container test --severity-threshold=high --file=./Dockerfile --docker boky/postfix:${{ env.RELEASE_VERSION }}-alpine # --build-arg BASE_IMAGE=${{ env.ALPINE_IMAGE }}
+        run: snyk container test --severity-threshold=high --file=./Dockerfile --docker "boky/postfix@$IMAGE_DIGEST"
 
   Build_Ubuntu:
     runs-on: ubuntu-latest
@@ -245,21 +243,19 @@ jobs:
         with:
           node-version: '18'
 
-      - name: Get version number from tag
-        uses: ./.github/actions/get-release-version
-
       - name: Install Snyk CLI
         run: npm install -g snyk
 
       - name: Authenticate Snyk
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk auth $SNYK_TOKEN
+        run: snyk auth "$SNYK_TOKEN"
 
       - name: Run Snyk container test
         env:
+          IMAGE_DIGEST: ${{ needs.Build_Ubuntu.outputs.digest }}
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk container test --severity-threshold=high --file=./Dockerfile --docker boky/postfix:${{ env.RELEASE_VERSION }}-ubuntu # --build-arg BASE_IMAGE=${{ env.UBUNTU_IMAGE }}
+        run: snyk container test --severity-threshold=high --file=./Dockerfile --docker "boky/postfix@$IMAGE_DIGEST"
 
 
   Build_Debian:
@@ -346,21 +342,19 @@ jobs:
         with:
           node-version: '18'
 
-      - name: Get version number from tag
-        uses: ./.github/actions/get-release-version
-
       - name: Install Snyk CLI
         run: npm install -g snyk
 
       - name: Authenticate Snyk
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk auth $SNYK_TOKEN
+        run: snyk auth "$SNYK_TOKEN"
 
       - name: Run Snyk container test
         env:
+          IMAGE_DIGEST: ${{ needs.Build_Debian.outputs.digest }}
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk container test --exclude-base-image-vulns --severity-threshold=high --file=./Dockerfile --docker boky/postfix:${{ env.RELEASE_VERSION }}-debian # --build-arg BASE_IMAGE=${{ env.DEBIAN_IMAGE }}
+        run: snyk container test --exclude-base-image-vulns --severity-threshold=high --file=./Dockerfile --docker "boky/postfix@$IMAGE_DIGEST"
 
 
   Sign_Postfix:
