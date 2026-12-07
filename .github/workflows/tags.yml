@@ -69,6 +69,8 @@ jobs:
 
   Build_Alpine:
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.image.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -108,10 +110,12 @@ jobs:
           if command -v update-binfmts; then update-binfmts --enable; fi
 
       - name: Build and push Alpine
+        id: image
         uses: docker/build-push-action@v7
         with:
           context: .
           push: true
+          sbom: true
           tags: |
             boky/postfix:latest-alpine
             boky/postfix:${{ env.RELEASE_VERSION }}-alpine
@@ -147,24 +151,24 @@ jobs:
         with:
           node-version: '18'
 
-      - name: Get version number from tag
-        uses: ./.github/actions/get-release-version
-
       - name: Install Snyk CLI
         run: npm install -g snyk
 
       - name: Authenticate Snyk
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk auth $SNYK_TOKEN
+        run: snyk auth "$SNYK_TOKEN"
 
       - name: Run Snyk container test
         env:
+          IMAGE_DIGEST: ${{ needs.Build_Alpine.outputs.digest }}
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk container test --severity-threshold=high --file=./Dockerfile --docker boky/postfix:${{ env.RELEASE_VERSION }}-alpine # --build-arg BASE_IMAGE=${{ env.ALPINE_IMAGE }}
+        run: snyk container test --severity-threshold=high --file=./Dockerfile --docker "boky/postfix@$IMAGE_DIGEST"
 
   Build_Ubuntu:
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.image.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -200,10 +204,12 @@ jobs:
             ${{ runner.os }}-ubuntu-
 
       - name: Build and push Ubuntu
+        id: image
         uses: docker/build-push-action@v7
         with:
           context: .
           push: true
+          sbom: true
           tags: |
             boky/postfix:latest-ubuntu
             boky/postfix:${{ env.RELEASE_VERSION }}-ubuntu
@@ -237,25 +243,25 @@ jobs:
         with:
           node-version: '18'
 
-      - name: Get version number from tag
-        uses: ./.github/actions/get-release-version
-
       - name: Install Snyk CLI
         run: npm install -g snyk
 
       - name: Authenticate Snyk
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk auth $SNYK_TOKEN
+        run: snyk auth "$SNYK_TOKEN"
 
       - name: Run Snyk container test
         env:
+          IMAGE_DIGEST: ${{ needs.Build_Ubuntu.outputs.digest }}
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk container test --severity-threshold=high --file=./Dockerfile --docker boky/postfix:${{ env.RELEASE_VERSION }}-ubuntu # --build-arg BASE_IMAGE=${{ env.UBUNTU_IMAGE }}
+        run: snyk container test --severity-threshold=high --file=./Dockerfile --docker "boky/postfix@$IMAGE_DIGEST"
 
 
   Build_Debian:
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.image.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -291,10 +297,12 @@ jobs:
             ${{ runner.os }}-debian-
 
       - name: Build and push Debian
+        id: image
         uses: docker/build-push-action@v7
         with:
           context: .
           push: true
+          sbom: true
           tags: |
             boky/postfix:latest
             boky/postfix:latest-debian
@@ -334,22 +342,46 @@ jobs:
         with:
           node-version: '18'
 
-      - name: Get version number from tag
-        uses: ./.github/actions/get-release-version
-
       - name: Install Snyk CLI
         run: npm install -g snyk
 
       - name: Authenticate Snyk
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk auth $SNYK_TOKEN
+        run: snyk auth "$SNYK_TOKEN"
 
       - name: Run Snyk container test
         env:
+          IMAGE_DIGEST: ${{ needs.Build_Debian.outputs.digest }}
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk container test --exclude-base-image-vulns --severity-threshold=high --file=./Dockerfile --docker boky/postfix:${{ env.RELEASE_VERSION }}-debian # --build-arg BASE_IMAGE=${{ env.DEBIAN_IMAGE }}
+        run: snyk container test --exclude-base-image-vulns --severity-threshold=high --file=./Dockerfile --docker "boky/postfix@$IMAGE_DIGEST"
 
+
+  Sign_Postfix:
+    runs-on: ubuntu-latest
+    needs: [Build_Alpine, Build_Ubuntu, Build_Debian, Snyk_Scan_Alpine, Snyk_Scan_Ubuntu, Snyk_Scan_Debian]
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/docker-hub-login
+        with:
+          DOCKER_ACCESS_TOKEN: ${{ secrets.DOCKER_ACCESS_TOKEN }}
+      - uses: ./.github/actions/ghcr-login
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign released image indexes
+        env:
+          ALPINE_DIGEST: ${{ needs.Build_Alpine.outputs.digest }}
+          UBUNTU_DIGEST: ${{ needs.Build_Ubuntu.outputs.digest }}
+          DEBIAN_DIGEST: ${{ needs.Build_Debian.outputs.digest }}
+        run: |
+          for digest in "$ALPINE_DIGEST" "$UBUNTU_DIGEST" "$DEBIAN_DIGEST"; do
+            for repository in docker.io/boky/postfix ghcr.io/bokysan/postfix; do
+              cosign sign --yes "$repository@$digest"
+            done
+          done
 
   Release:
     permissions: write-all
@@ -361,6 +393,7 @@ jobs:
       - Snyk_Scan_Alpine
       - Snyk_Scan_Ubuntu
       - Snyk_Scan_Debian
+      - Sign_Postfix
 
     steps:
       # Checkout
