@@ -91,6 +91,6 @@ WORKDIR    /tmp
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --start-interval=2s --retries=3 CMD /scripts/healthcheck.sh
 
 EXPOSE     587
-CMD        [ "/bin/sh", "-c", "/scripts/run.sh" ]
+CMD        [ "/scripts/run.sh" ]
 
 ENTRYPOINT ["/tini", "--"]
