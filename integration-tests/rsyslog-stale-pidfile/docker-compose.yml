@@ -1,0 +1,12 @@
+services:
+  tests:
+    hostname: "postfix"
+    image: "boky/postfix"
+    restart: "no"
+    volumes:
+      - "./tests:/tests"
+    environment:
+      FORCE_COLOR: "1"
+      ALLOWED_SENDER_DOMAINS: "example.org"
+    entrypoint: [ "/bin/sh", "-c" ]
+    command: [ "/tests/test.sh" ]
