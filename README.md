@@ -875,12 +875,12 @@ Please check the notification information on startup.
 
 ### Relaying messages through your Gmail account
 
-Please note that Gmail does not support using your password with non-OAuth2 clients. You will need to either enable
-[Less secure apps](https://support.google.com/accounts/answer/6010255?hl=en) in your account and assign an "app password",
+Please note that Gmail does not accept your account password from non-OAuth2 clients. You will need to either turn on
+2-Step Verification and create an [app password](https://support.google.com/accounts/answer/185833),
 or [configure postfix support for XOAuth2 authentication](#xoauth2_client_id-xoauth2_secret-xoauth2_initial_access_token-and-xoauth2_initial_refresh_token).
 You'll also need to use (only) your email as the sender address.
 
-If you follow the *less than secure* route, your configuration would be as follows:
+If you use an app password, your configuration would be as follows:
 
 ```shell script
 RELAYHOST=smtp.gmail.com:587
