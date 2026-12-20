@@ -724,6 +724,7 @@ Chart configuration is as follows:
 | Property | Default value | Description |
 |----------|---------------|-------------|
 | `replicaCount` | `1` | How many replicas to start |
+| `revisionHistoryLimit` | `10` | Maximum number of revisions to maintain in the StatefulSet's revision history |
 | `image.repository` | `ghcr.io/bokysan/postfix` | This docker image repository |
 | `image.tag` | *empty* | Docker image tag, by default uses Chart's `AppVersion` |
 | `image.pullPolicy` | `IfNotPresent` | [Pull policy](https://kubernetes.io/docs/concepts/containers/images/#updating-images) for the image |

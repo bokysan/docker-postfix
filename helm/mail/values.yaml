@@ -1,5 +1,8 @@
 replicaCount: 1
 
+# Maximum number of revisions to maintain in the StatefulSet's revision history. Defaults to 10.
+revisionHistoryLimit: 10
+
 image:
   repository: ghcr.io/bokysan/postfix
   # tag: "" # If not specified uses chart's AppVersion as the tag
