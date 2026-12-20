@@ -85,6 +85,11 @@
       "type": "integer",
       "minimum": 0
     },
+    "revisionHistoryLimit": {
+      "description": "Maximum number of revisions to maintain in the StatefulSet's revision history. The default value is 10.",
+      "type": "integer",
+      "minimum": 0
+    },
     "image": {
       "type": "object",
       "additionalProperties": false,

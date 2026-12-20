@@ -2,6 +2,7 @@
 # render and validate against values.schema.json. Mutually-exclusive variants
 # (e.g. persistence.existingClaim) are covered by their own test files.
 replicaCount: 2
+revisionHistoryLimit: 0
 
 image:
   repository: ghcr.io/bokysan/postfix

@@ -29,6 +29,7 @@ spec:
   {{ if eq $kind "StatefulSet" }}serviceName: {{ $fullName }}{{ end }}
   {{ if eq $kind "Deployment" }}{{ with .Values.strategy }}strategy: {{- toYaml . | nindent 4 }}{{ end }}{{ end }}
   replicas: {{ .Values.replicaCount }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
   selector:
     matchLabels:
       {{- $selectorLabels | nindent 6 }}
