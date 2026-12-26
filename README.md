@@ -681,6 +681,11 @@ That confirms the keys. To also see whether DMARC lines up and which folder the 
 [Email Spam Tester](https://email-spam-tester.com/): it reports inbox, spam or Promotions at Gmail, Outlook, Yahoo
 and other providers from a single send.
 
+If you also publish a DMARC record with a `rua` address, receiving servers such as Gmail send you XML reports, usually
+once a day, that list which IP addresses sent mail as your domain and whether SPF and DKIM passed for that domain.
+You can open those files in the [DMARC report analyzer](https://dmarcmetric.com/tools/dmarc-report-analyzer.html),
+which reads them in your browser without uploading them.
+
 ### Docker Secrets / Kubernetes secrets
 
 As an alternative to passing sensitive information via environment variables, `_FILE` may be appended to some environment variables (see below), causing the initialization script to load the values for those variables from files present in the container. In particular, this can be used to load passwords from Docker secrets stored in `/run/secrets/<secret_name>` files. For example:
